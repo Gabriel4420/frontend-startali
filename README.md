@@ -80,5 +80,5 @@ Siga os passos abaixo para rodar o projeto em sua máquina local.
 ---
 
 <p align="center">
-  Feito com 💜 por [Seu Nome] para o desafio técnico.
+  Feito com 💜 por Gabriel rodrigues para o desafio técnico.
 </p>
