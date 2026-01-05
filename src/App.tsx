@@ -101,10 +101,10 @@ function App() {
     if (!validateForm()) return;
 
     try {
-      const response = await fetch('http://localhost:3333/users', {
-        method: 'POST',
+      const response = await fetch("http://localhost:3333/users", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
           name: formData.name,
@@ -113,19 +113,24 @@ function App() {
         }),
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => null);
 
       if (!response.ok) {
-        throw new Error(data.message || data.error || 'Erro ao criar usuário');
+        console.log(data);
+        const errorMessage =
+          data?.errors?.name._errors[0] ||
+          data?.error ||
+          "Erro ao criar usuário";
+        throw new Error(errorMessage);
       }
 
-      toast.success('Usuário cadastrado com sucesso!');
-      setFormData({ name: '', email: '', age: '' });
-      setFieldErrors({ name: '', email: '' });
+      toast.success("Usuário cadastrado com sucesso!");
+      setFormData({ name: "", email: "", age: "" });
+      setFieldErrors({ name: "", email: "" });
       fetchUsers(); // Refresh list
     } catch (err: any) {
       console.error(err);
-      toast.error(err.message || 'Erro ao cadastrar usuário');
+      toast.error(err.message || "Erro ao cadastrar usuário");
     }
   };
 
@@ -133,9 +138,9 @@ function App() {
     try {
       setLoading(true);
       // Sempre busca todos os usuários para garantir dados atualizados
-      const response = await fetch('http://localhost:3333/users');
-      if (!response.ok) throw new Error('Erro ao buscar usuários');
-      
+      const response = await fetch("http://localhost:3333/users");
+      if (!response.ok) throw new Error("Erro ao buscar usuários");
+
       const data = await response.json();
       const allUsers = Array.isArray(data.users) ? data.users : [];
 
@@ -146,21 +151,20 @@ function App() {
       }
 
       // Filtra localmente pelo nome
-      const filtered = allUsers.filter((user: User) => 
+      const filtered = allUsers.filter((user: User) =>
         user.name.toLowerCase().includes(searchTerm.toLowerCase())
       );
 
       if (filtered.length === 0) {
-        setError('Nenhum usuário encontrado com esse nome.');
+        setError("Nenhum usuário encontrado com esse nome.");
       } else {
         setError(null);
       }
-      
-      setUsers(filtered);
 
+      setUsers(filtered);
     } catch (err) {
       console.error(err);
-      setError('Erro na busca.');
+      setError("Erro na busca.");
       setUsers([]);
     } finally {
       setLoading(false);
@@ -177,30 +181,37 @@ function App() {
     if (!editingUser) return;
 
     try {
-      const response = await fetch(`http://localhost:3333/users/${editingUser.id}`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          name: editingUser.name,
-          email: editingUser.email,
-          age: Number(editingUser.age),
-        }),
-      });
+      const response = await fetch(
+        `http://localhost:3333/users/${editingUser.id}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            name: editingUser.name,
+            email: editingUser.email,
+            age: Number(editingUser.age),
+          }),
+        }
+      );
 
-      const data = await response.json();
+      const data = await response.json().catch(() => null);
 
       if (!response.ok) {
-        throw new Error(data.message || data.error || 'Erro ao atualizar usuário');
+        throw new Error(
+          data?.errors?.map((err: any) => err.msg).join(", ") ||
+            data?.error ||
+            "Erro ao atualizar usuário"
+        );
       }
 
-      toast.success('Usuário atualizado com sucesso!');
+      toast.success("Usuário atualizado com sucesso!");
       setEditingUser(null);
       fetchUsers();
     } catch (err: any) {
       console.error(err);
-      toast.error(err.message || 'Erro ao atualizar usuário');
+      toast.error(err.message || "Erro ao atualizar usuário");
     }
   };
 
@@ -213,21 +224,28 @@ function App() {
     if (!deletingUser) return;
 
     try {
-      const response = await fetch(`http://localhost:3333/users/${deletingUser.id}`, {
-        method: 'DELETE',
-      });
+      const response = await fetch(
+        `http://localhost:3333/users/${deletingUser.id}`,
+        {
+          method: "DELETE",
+        }
+      );
 
       if (!response.ok) {
-         const data = await response.json().catch(() => ({}));
-         throw new Error(data.message || 'Erro ao excluir usuário');
+        const data = await response.json().catch(() => ({}));
+        throw new Error(
+          data?.errors?.map((err: any) => err.msg).join(", ") ||
+            data?.error ||
+            "Erro ao excluir usuário"
+        );
       }
 
-      toast.success('Usuário excluído com sucesso!');
+      toast.success("Usuário excluído com sucesso!");
       setDeletingUser(null);
       fetchUsers();
     } catch (err: any) {
       console.error(err);
-      toast.error(err.message || 'Erro ao excluir usuário');
+      toast.error(err.message || "Erro ao excluir usuário");
     }
   };
 
